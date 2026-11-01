@@ -61,7 +61,8 @@ $(document).ready(function() {
 					osx: null,
 					switch: null,
 					xbox: null,
-					linux: null
+					linux_x64: null,
+					linux_arm64: null
 				},
 			}
 		}
@@ -100,7 +101,8 @@ $(document).ready(function() {
 			el_table.append('<tr><th>Commit</th><th>Date</th>'
 				+ '<th><img src="android.jpg" /> Android</th>'
 				+ '<th><img src="windows.png" /> Windows x64</th>'
-				+ '<th><img src="ubuntu.png" /> Linux AppImage</th>'
+				+ '<th><img src="ubuntu.png" /> Linux x64</th>'
+				+ '<th><img src="ubuntu.png" /> Linux arm64</th>'
 				+ '<th><img src="apple.png" /> macOS</th>'
 				+ '<th><img src="switch.png" /> Switch</th>'
 				+ '<th><img src="xbox.png" /> Xbox One</th>'
@@ -127,9 +129,12 @@ $(document).ready(function() {
 				s_win64 = (commit.platforms.win == null) ? '' : '<a data-action="download" data-build="' 
 					+ commit_id + '" href="https://flycast-builds.s3.fr-par.scw.cloud/' + commit.platforms.win.path 
 					+ '">Download</a> (' + format_size(commit.platforms.win.filesize) + ')';
-				s_linux = (commit.platforms.linux == null) ? '' : '<a data-action="download" data-build="' 
-					+ commit_id + '" href="https://flycast-builds.s3.fr-par.scw.cloud/' + commit.platforms.linux.path 
-					+ '">Download</a> (' + format_size(commit.platforms.linux.filesize) + ')';
+				s_linux_x64 = (commit.platforms.linux_x64 == null) ? '' : '<a data-action="download" data-build="' 
+					+ commit_id + '" href="https://flycast-builds.s3.fr-par.scw.cloud/' + commit.platforms.linux_x64.path 
+					+ '">Download</a> (' + format_size(commit.platforms.linux_x64.filesize) + ')';
+				s_linux_arm64 = (commit.platforms.linux_arm64 == null) ? '' : '<a data-action="download" data-build="' 
+					+ commit_id + '" href="https://flycast-builds.s3.fr-par.scw.cloud/' + commit.platforms.linux_arm64.path 
+					+ '">Download</a> (' + format_size(commit.platforms.linux_arm64.filesize) + ')';
 				s_osx = (commit.platforms.osx == null) ? '' : '<a data-action="download" data-build="' 
 					+ commit_id + '" href="https://flycast-builds.s3.fr-par.scw.cloud/' + commit.platforms.osx.path 
 					+ '">Download</a> (' + format_size(commit.platforms.osx.filesize) + ')';
@@ -145,7 +150,8 @@ $(document).ready(function() {
 				el_table.append('<tr'+s_trclass+'><td class="commit">' + s_commit  + '</td><td class="date">' 
 					+ commit.last_modified.toISOString() + '</td><td>' + s_android 
 					+ '</td><td>' + s_win64 + '</td><td>' 
-					+ s_linux + '</td><td>'
+					+ s_linux_x64 + '</td><td>'
+					+ s_linux_arm64 + '</td><td>'
 					+ s_osx + '</td><td>'
 					+ s_switch + '</td><td>'
 					+ s_xbox + '</td>'
@@ -176,6 +182,13 @@ $(document).ready(function() {
 			var regexp = new RegExp("^" + system + "\/heads\/", "g");
 			var branch = path.indexOf(system + "/heads") == 0 && path.replace(regexp,"").replace(/\/[^\/]*$/,"").replace(/\-[^\-]*$/,"") || unknown_branch;
 			var name = path.substring(path.lastIndexOf("/") + 1);
+			if (system == "linux")
+			{
+				if (name.indexOf("aarch64") != -1)
+					system = "linux_arm64";
+				else
+					system = "linux_x64";
+			}
 			var dirname = path.substring(0, path.lastIndexOf("/"));
 			var commit = dirname.substring(dirname.lastIndexOf("-") + 1).substring(0, 7);
 			var filesize = contents[i].getElementsByTagName('Size')[0].firstChild.data;
