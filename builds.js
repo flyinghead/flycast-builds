@@ -178,9 +178,20 @@ $(document).ready(function() {
 		{
 			var path = contents[i].getElementsByTagName('Key')[0].firstChild.data;
 			var first_slash = path.indexOf("/");
+			if (path.substring(first_slash + 1, first_slash + 8) == 'latest-')
+				continue;
 			var system = path.substring(0, first_slash);
-			var regexp = new RegExp("^" + system + "\/heads\/", "g");
-			var branch = path.indexOf(system + "/heads") == 0 && path.replace(regexp,"").replace(/\/[^\/]*$/,"").replace(/\-[^\-]*$/,"") || unknown_branch;
+			var branch = unknown_branch;
+			if (path.indexOf(system + "/heads") == 0) {
+				// branch
+				var regexp = new RegExp("^" + system + "\/heads\/", "g");
+				branch = path.replace(regexp,"").replace(/\/[^\/]*$/,"").replace(/\-[^\-]*$/,"") || unknown_branch;
+			}
+			else if (path.indexOf(system + "/tags") == 0) {
+				// tag
+				var regexp = new RegExp("^" + system + "\/tags\/", "g");
+				branch = path.replace(regexp,"").replace(/\/[^\/]*$/,"").replace(/\-[^\-]*$/,"") || unknown_branch;
+			}
 			var name = path.substring(path.lastIndexOf("/") + 1);
 			if (system == "linux")
 			{
