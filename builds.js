@@ -200,6 +200,9 @@ $(document).ready(function() {
 				else
 					system = "linux_x64";
 			}
+			else if (system == "android" && name.substring(name.lastIndexOf(".")) != ".apk") {
+				continue;
+			}
 			var dirname = path.substring(0, path.lastIndexOf("/"));
 			var commit = dirname.substring(dirname.lastIndexOf("-") + 1).substring(0, 7);
 			var filesize = contents[i].getElementsByTagName('Size')[0].firstChild.data;
